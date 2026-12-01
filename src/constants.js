@@ -25,18 +25,25 @@ export const RIGHT_TICKET_DELETE = 127003;
 export const RIGHT_TICKET_VIEW_COMMENTS = 127004;
 export const RIGHT_TICKET_ADD_COMMENT = 127005;
 export const RIGHT_TICKET_RESOLVE = 127006;
+export const RIGHT_TICKET_ADMIT = 127007;
 
 export const MODULE_NAME = 'grievanceSocialProtection';
 export const FETCH_INDIVIDUAL_REF = 'individual.actions.fetchIndividuals';
 
 export const EMPTY_STRING = '';
 export const GRIEVANT_TYPES = {
+  ANONYMOUS: 'anonymous',
+  UNVERIFIED: 'unverified',
   INDIVIDUAL: 'individual',
   BENEFICIARY: 'beneficiary',
   USER: 'user',
 };
 
-export const GRIEVANT_TYPE_LIST = [GRIEVANT_TYPES.INDIVIDUAL, GRIEVANT_TYPES.USER];
+export const GRIEVANT_TYPE_LIST = [
+  GRIEVANT_TYPES.ANONYMOUS,
+  GRIEVANT_TYPES.UNVERIFIED,
+  GRIEVANT_TYPES.BENEFICIARY,
+];
 export const GRIEVANCE_MAIN_MENU_CONTRIBUTION_KEY = 'grievance.MainMenu';
 
 export const GRIEVANT_SEX = {

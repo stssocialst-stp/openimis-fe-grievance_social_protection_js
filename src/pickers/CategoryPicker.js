@@ -41,7 +41,11 @@ class CategoryPicker extends Component {
         withLabel={withLabel}
         withPlaceholder={withPlaceholder}
         readOnly={readOnly}
-        options={categories}
+        options={categories.reduce((options, category) => (
+          options.concat(category.subcategories?.edges?.map((edge) => edge.node) || (
+            category.nome === 'Outros' ? [category] : []
+          ))
+        ), [])}
         isLoading={fetching}
         value={value}
         getOptionLabel={(option) => option?.nome ?? `${option}`}

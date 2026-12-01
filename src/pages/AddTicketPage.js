@@ -7,14 +7,16 @@ import { withTheme, withStyles } from '@material-ui/core/styles';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import {
-  Grid, Paper, Typography, Divider, IconButton,
+  Grid, Paper, Typography, Divider, IconButton, Checkbox, FormControlLabel,
 } from '@material-ui/core';
 import { Save } from '@material-ui/icons';
 import {
   TextInput, journalize, PublishedComponent, FormattedMessage,
 } from '@stssocialst-stp/fe-core';
 import { createTicket, fetchIndividualById } from '../actions';
-import { EMPTY_STRING, GRIEVANT_TYPES, MODULE_NAME } from '../constants';
+import {
+  EMPTY_STRING, GRIEVANT_TYPES, MODULE_NAME,
+} from '../constants';
 import GrievantTypePicker from '../pickers/GrievantTypePicker';
 import ReporterFields from '../components/ReporterFields';
 
@@ -93,7 +95,9 @@ class AddTicketPage extends Component {
 
   updateTypeOfGrievant = (field, value) => {
     this.updateAttribute('reporter', null);
-    this.updateAttribute('reporterType', value);
+    this.updateAttribute('reporterType', value === GRIEVANT_TYPES.BENEFICIARY ? 'beneficiary' : null);
+    this.updateAttribute('isAnonymous', value === GRIEVANT_TYPES.ANONYMOUS);
+    this.updateAttribute('reporterInfo', {});
     this.setState((state) => ({
       grievantType: value,
     }));
@@ -148,7 +152,6 @@ class AddTicketPage extends Component {
                     module={MODULE_NAME}
                     label="type"
                     readOnly={!!stateEdited.id || isSaved}
-                    withNull
                     value={grievantType?.replace(/\s+/g, '') ?? ''}
                     onChange={(v) => this.updateTypeOfGrievant('grievantType', v)}
                     withLabel
@@ -219,7 +222,7 @@ class AddTicketPage extends Component {
               </Grid>
               <Divider />
               <Grid container className={classes.item}>
-                {grievantType === null || grievantType === GRIEVANT_TYPES.INDIVIDUAL ? (
+                {grievantType === GRIEVANT_TYPES.UNVERIFIED ? (
                   <ReporterFields
                     stateEdited={stateEdited}
                     updateAttribute={this.updateAttribute}
@@ -354,6 +357,19 @@ class AddTicketPage extends Component {
                     readOnly={isSaved}
                   />
                 </Grid>
+                <Grid item xs={12} className={classes.item}>
+                  <FormControlLabel
+                    control={(
+                      <Checkbox
+                        color="primary"
+                        checked={!!stateEdited.involvesChildren}
+                        onChange={(event) => this.updateAttribute('involvesChildren', event.target.checked)}
+                        disabled={isSaved}
+                      />
+                    )}
+                    label={<FormattedMessage module={MODULE_NAME} id="ticket.involvesChildren" />}
+                  />
+                </Grid>
                 <Grid item xs={11} className={classes.item} />
                 <Grid item xs={1} className={classes.item}>
                   <IconButton
@@ -363,12 +379,15 @@ class AddTicketPage extends Component {
                     onClick={this.save}
                     disabled={
                       (!stateEdited.channel || !stateEdited.flags || !stateEdited.title || isSaved)
-                      || ((
-                        stateEdited.reporterType === 'individual'
-                        || stateEdited.reporterType === 'beneficiary'
-                        || stateEdited.reporterType === 'user')
-                        && stateEdited.reporter === null
-                      )
+                      || (!stateEdited.isAnonymous
+                        && grievantType !== GRIEVANT_TYPES.UNVERIFIED
+                        && grievantType !== GRIEVANT_TYPES.BENEFICIARY)
+                      || (stateEdited.reporterType === 'beneficiary' && !stateEdited.reporter)
+                      || (grievantType === GRIEVANT_TYPES.UNVERIFIED
+                        && (!stateEdited.reporterInfo?.name
+                          || !stateEdited.reporterInfo?.dob
+                          || !stateEdited.reporterInfo?.gender
+                          || !stateEdited.reporterDistrictId))
                     }
                   >
                     <Save />

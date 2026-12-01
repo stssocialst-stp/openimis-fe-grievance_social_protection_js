@@ -38,11 +38,14 @@ export function fetchTicketSummaries(mm, filters) {
     'priority {id uuid codigo nome ordem}', 'dueDate', 'reporter', 'reporterId',
     'reporterType', 'reporterTypeName', 'category {id uuid codigo nome}', 'flags {id uuid codigo nome}',
     'channel {id uuid codigo nome}', 'resolution', 'title', 'dateOfIncident', 'dateCreated', 'version', 'isHistory',
-    'reporterFirstName', 'reporterLastName', 'reporterDob',
+    'reporterFirstName', 'reporterLastName', 'reporterDob', 'isAnonymous',
+    'involvesChildren', 'functionalArea {id name}',
   ];
+  const queueFilters = Array.isArray(filters) ? [...filters] : [];
+  if (!queueFilters.some((filter) => filter.startsWith('myQueue:'))) queueFilters.push('myQueue: true');
   const payload = formatPageQueryWithCount(
     'tickets',
-    filters,
+    queueFilters,
     projections,
   );
   return graphql(payload, 'TICKET_TICKETS');
@@ -56,6 +59,12 @@ export function fetchTicket(mm, filters) {
     'resolution', 'title', 'dateOfIncident', 'dateCreated',
     'attendingStaff {id username}', 'version', 'isHistory,', 'jsonExt',
     'reporterFirstName', 'reporterLastName', 'reporterDob',
+    'isAnonymous', 'reporterName', 'reporterGender', 'reporterPhone',
+    'reporterOtherContact', 'reporterIdNumber', 'reporterDistrict {name}',
+    'reporterLocality', 'reporterNia', 'involvesChildren',
+    'functionalArea {id name}', 'admittedBy', 'admissionDate',
+    'rejectionReason', 'resolutionAgreements', 'resolutionDate',
+    'resolvedBy', 'involvedParties {edges {node {id nome}}}',
   ];
   const payload = formatPageQueryWithCount(
     'tickets',
@@ -95,7 +104,8 @@ export function fetchComments(ticket) {
 }
 
 export function formatTicketGQL(ticket) {
-  const reporter_info = JSON.stringify(JSON.stringify(ticket.reporterInfo));
+  const reporterInfo = ticket.reporterInfo || {};
+  const reporter_info = JSON.stringify(JSON.stringify(reporterInfo));
   const reporterId = ticket.reporter ? (
     isBase64Encoded(ticket.reporter.id) ? decodeId(ticket.reporter.id) : ticket.reporter.id
   ) : '';
@@ -104,11 +114,21 @@ export function formatTicketGQL(ticket) {
     ${ticket.id !== undefined && ticket.id !== null ? `id: "${ticket.id}"` : ''}
     ${ticket.code ? `code: "${formatGQLString(ticket.code)}"` : ''}
     ${ticket.category ? `categoryId: "${ticket.category?.id ?? ticket.category?.uuid ?? ticket.category}"` : ''}
-    ${ticket.title ? `title: "${ticket.title}"` : ''}
-    ${ticket.description ? `description: "${ticket.description}"` : ''}
-    ${ticket.reporterType ? `reporterType: "${ticket.reporterType}"` : ''}
-    ${ticket.reporter ? `reporterId: "${reporterId}"` : ''}
-    ${ticket.reporterInfo ? `reporterInfo: ${reporter_info}` : ''}
+    ${ticket.title ? `title: "${formatGQLString(ticket.title)}"` : ''}
+    ${ticket.description ? `description: "${formatGQLString(ticket.description)}"` : ''}
+    ${ticket.isAnonymous ? 'isAnonymous: true' : ''}
+    ${ticket.involvesChildren ? 'involvesChildren: true' : ''}
+    ${ticket.reporterType === 'beneficiary' ? 'reporterType: "Individual"' : ''}
+    ${ticket.reporter && ticket.reporterType !== 'beneficiary' ? `reporterId: "${reporterId}"` : ''}
+    ${(ticket.reporterName || reporterInfo.name) ? `reporterName: "${formatGQLString(ticket.reporterName || reporterInfo.name)}"` : ''}
+    ${(ticket.reporterDob || reporterInfo.dob) ? `reporterDob: "${ticket.reporterDob || reporterInfo.dob}"` : ''}
+    ${(ticket.reporterGender || reporterInfo.gender) ? `reporterGender: "${ticket.reporterGender || reporterInfo.gender}"` : ''}
+    ${ticket.reporterDistrictId ? `reporterDistrictId: "${ticket.reporterDistrictId}"` : ''}
+    ${(ticket.reporterPhone || reporterInfo.phone) ? `reporterPhone: "${formatGQLString(ticket.reporterPhone || reporterInfo.phone)}"` : ''}
+    ${(ticket.reporterOtherContact || reporterInfo.otherInfo) ? `reporterOtherContact: "${formatGQLString(ticket.reporterOtherContact || reporterInfo.otherInfo)}"` : ''}
+    ${(ticket.reporterIdNumber || reporterInfo.idNumber) ? `reporterIdNumber: "${formatGQLString(ticket.reporterIdNumber || reporterInfo.idNumber)}"` : ''}
+    ${(ticket.reporterLocality || reporterInfo.locality) ? `reporterLocality: "${formatGQLString(ticket.reporterLocality || reporterInfo.locality)}"` : ''}
+    ${ticket.reporterInfo && !ticket.isAnonymous ? `reporterInfo: ${reporter_info}` : ''}
     ${ticket.status ? `status: "${ticket.status}"` : ''}
     ${ticket.priority ? `priorityId: "${ticket.priority?.id ?? ticket.priority?.uuid ?? ticket.priority}"` : ''}
     ${ticket.dueDate ? `dueDate: "${ticket.dueDate}"` : ''}
@@ -366,6 +386,51 @@ export function reopenTicket(id, clientMutationLabel) {
   );
 }
 
+function executeWorkflowMutation(name, input, clientMutationLabel) {
+  const mutation = formatMutation(name, input, clientMutationLabel);
+  const requestedDateTime = new Date();
+  return graphql(
+    mutation.payload,
+    [REQUEST(ACTION_TYPE.MUTATION), SUCCESS(ACTION_TYPE.MUTATION), ERROR(ACTION_TYPE.MUTATION)],
+    {
+      clientMutationId: mutation.clientMutationId,
+      clientMutationLabel,
+      requestedDateTime,
+    },
+  );
+}
+
+export function admitTicket(ticket, clientMutationLabel) {
+  return executeWorkflowMutation(
+    'admitTicket',
+    `id: "${ticket.id}"
+      priorityId: "${ticket.priority?.id ?? ticket.priority}"
+      functionalAreaId: "${ticket.functionalArea?.id ?? ticket.functionalArea}"
+      involvesChildren: ${!!ticket.involvesChildren}`,
+    clientMutationLabel,
+  );
+}
+
+export function rejectTicket(ticket, clientMutationLabel) {
+  return executeWorkflowMutation(
+    'rejectTicket',
+    `id: "${ticket.id}" rejectionReason: "${formatGQLString(ticket.rejectionReason)}"`,
+    clientMutationLabel,
+  );
+}
+
+export function resolveTicketByWorkflow(ticket, clientMutationLabel) {
+  const involvedPartyIds = (ticket.involvedPartyIds || []).map((id) => `"${id}"`).join(', ');
+  return executeWorkflowMutation(
+    'resolveTicket',
+    `id: "${ticket.id}"
+      agreements: "${formatGQLString(ticket.resolutionAgreements)}"
+      involvedPartyIds: [${involvedPartyIds}]
+      ${ticket.resolutionDate ? `resolutionDate: "${ticket.resolutionDate}"` : ''}`,
+    clientMutationLabel,
+  );
+}
+
 export function fetchIndividual(mm, id) {
   const fetchIndividualCallable = mm.getRef(FETCH_INDIVIDUAL_REF);
   return fetchIndividualCallable([`id: ${id}`]);
@@ -438,7 +503,11 @@ export function fetchTicketAttachmentTypes() {
 }
 
 export function fetchTicketCategories() {
-  const payload = '{ ticketCategories(ativo: true) { edges { node { id uuid codigo nome } } } }';
+  const payload = `{
+    ticketCategories(ativo: true, parentId_Isnull: true) {
+      edges { node { id uuid codigo nome subcategories { edges { node { id uuid codigo nome } } } } }
+    }
+  }`;
   return graphql(payload, 'TICKET_PICKER_CATEGORIES');
 }
 

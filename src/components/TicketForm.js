@@ -111,9 +111,16 @@ class TicketForm extends Component {
   };
 
   canSave = () => {
-    if (!this.state.ticket.reporter) return false;
-    if (!this.state.ticket.category) return false;
-    return true;
+    const { ticket } = this.state;
+    if (!ticket.title || !ticket.category || !ticket.channel || !ticket.flags) return false;
+    if (ticket.isAnonymous) return true;
+    if (ticket.reporterType === 'beneficiary') return !!ticket.reporter;
+    return !!(
+      ticket.reporterInfo?.name
+      && ticket.reporterInfo?.dob
+      && ticket.reporterInfo?.gender
+      && ticket.reporterDistrictId
+    );
   };
 
   _save = (ticket) => {

@@ -51,6 +51,20 @@ const ReporterFields = ({
       </Grid>
       <Grid item xs={4}>
         <PublishedComponent
+          pubRef="location.LocationPicker"
+          label="ticket.district"
+          value={stateEdited.reporterDistrict}
+          onChange={(value) => {
+            updateAttribute('reporterDistrict', value);
+            updateAttribute('reporterDistrictId', value?.id || '');
+            updateReporterInfo('district', value?.name || '');
+          }}
+          required
+          readOnly={isReadOnly}
+        />
+      </Grid>
+      <Grid item xs={4}>
+        <PublishedComponent
           pubRef="core.DatePicker"
           module={MODULE_NAME}
           label="ticket.dob"
@@ -121,7 +135,7 @@ const ReporterFields = ({
           value={reporterInfo.district || EMPTY_STRING}
           onChange={(v) => updateReporterInfo('district', v)}
           required={false}
-          readOnly={isReadOnly}
+          readOnly
         />
       </Grid>
       <Grid item xs={4}>
