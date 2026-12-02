@@ -10,7 +10,13 @@ import { makeStyles } from '@material-ui/styles';
 import {
   useTranslations, useModulesManager,
 } from '@stssocialst-stp/fe-core';
-import { MODULE_NAME } from '../constants';
+import { EMPTY_STRING, MODULE_NAME } from '../constants';
+
+const displayValue = (value) => {
+  if (value == null) return EMPTY_STRING;
+  if (typeof value !== 'object') return value;
+  return value.nome ?? value.name ?? value.codigo ?? EMPTY_STRING;
+};
 
 const useStyles = makeStyles(() => ({
   topHeader: {
@@ -90,7 +96,7 @@ const TicketPrintTemplate = forwardRef(({ ticket, reporter }, ref) => {
         </div>
         <div className={classes.detailRow}>
           <p className={classes.detailName}>{formatMessage('ticket.template.status')}</p>
-          <p className={classes.detailValue}>{ticket.status}</p>
+          <p className={classes.detailValue}>{displayValue(ticket.status)}</p>
         </div>
         <div className={classes.detailRow}>
           <p className={classes.detailName}>{formatMessage('ticket.template.dateOfIncident')}</p>
@@ -98,19 +104,19 @@ const TicketPrintTemplate = forwardRef(({ ticket, reporter }, ref) => {
         </div>
         <div className={classes.detailRow}>
           <p className={classes.detailName}>{formatMessage('ticket.template.channel')}</p>
-          <p className={classes.detailValue}>{ticket.channel}</p>
+          <p className={classes.detailValue}>{displayValue(ticket.channel)}</p>
         </div>
         <div className={classes.detailRow}>
           <p className={classes.detailName}>{formatMessage('ticket.template.category')}</p>
-          <p className={classes.detailValue}>{ticket.category}</p>
+          <p className={classes.detailValue}>{displayValue(ticket.category)}</p>
         </div>
         <div className={classes.detailRow}>
           <p className={classes.detailName}>{formatMessage('ticket.template.flags')}</p>
-          <p className={classes.detailValue}>{ticket.flags}</p>
+          <p className={classes.detailValue}>{displayValue(ticket.flags)}</p>
         </div>
         <div className={classes.detailRow}>
           <p className={classes.detailName}>{formatMessage('ticket.template.priority')}</p>
-          <p className={classes.detailValue}>{ticket.priority}</p>
+          <p className={classes.detailValue}>{displayValue(ticket.priority)}</p>
         </div>
         <div className={classes.detailRow}>
           <p className={classes.detailName}>{formatMessage('ticket.template.description')}</p>
