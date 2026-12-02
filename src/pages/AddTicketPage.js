@@ -154,6 +154,7 @@ class AddTicketPage extends Component {
                     readOnly={!!stateEdited.id || isSaved}
                     value={grievantType?.replace(/\s+/g, '') ?? ''}
                     onChange={(v) => this.updateTypeOfGrievant('grievantType', v)}
+                    withNull={false}
                     withLabel
                   />
                 </Grid>
