@@ -206,6 +206,24 @@ export function updateTicket(ticket, clientMutationLabel) {
   });
 }
 
+export function deleteTicket(ticket, clientMutationLabel) {
+  const mutation = formatMutation(
+    'deleteTicket',
+    `ids: ["${decodeId(ticket.id)}"]`,
+    clientMutationLabel,
+  );
+  const requestedDateTime = new Date();
+  return graphql(
+    mutation.payload,
+    ['TICKET_MUTATION_REQ', 'TICKET_DELETE_TICKET_RESP', 'TICKET_MUTATION_ERR'],
+    {
+      clientMutationId: mutation.clientMutationId,
+      clientMutationLabel,
+      requestedDateTime,
+    },
+  );
+}
+
 export function resolveTicket(ticket, clientMutationLabel) {
   const mutation = formatMutation('updateTicket', resolveTicketGQL(ticket), clientMutationLabel);
   const requestedDateTime = new Date();
@@ -524,6 +542,17 @@ export function fetchTicketFlags() {
 export function fetchTicketPriorities() {
   const payload = '{ ticketPriorities(ativo: true, orderBy: ["ordem"]) { edges { node { id uuid codigo nome ordem } } } }';
   return graphql(payload, 'TICKET_PICKER_PRIORITIES');
+}
+
+export function fetchTicketWorkflowRoles() {
+  return graphql('{ role { edges { node { id name } } } }', 'TICKET_WORKFLOW_ROLES');
+}
+
+export function fetchTicketInvolvedParties() {
+  return graphql(
+    '{ ticketInvolvedParties { edges { node { id nome } } } }',
+    'TICKET_PICKER_INVOLVED_PARTIES',
+  );
 }
 
 export const clearTicket = () => (dispatch) => {

@@ -9,7 +9,12 @@ import {
 } from '@stssocialst-stp/fe-core';
 import TicketForm from '../components/TicketForm';
 import { updateTicket, createTicket } from '../actions';
-import { RIGHT_TICKET_ADD, RIGHT_TICKET_EDIT, RIGHT_TICKET_SEARCH, TICKET_STATUSES } from '../constants';
+import {
+  RIGHT_TICKET_ADD,
+  RIGHT_TICKET_EDIT,
+  RIGHT_TICKET_SEARCH,
+  TICKET_STATUSES,
+} from '../constants';
 
 const styles = (theme) => ({
   page: theme.page,
@@ -51,10 +56,12 @@ class TicketPage extends Component {
     const {
       classes, modulesManager, history, rights, ticketUuid, overview, ticket, ticketVersion,
     } = this.props;
-    const readOnly = [TICKET_STATUSES.CLOSED, TICKET_STATUSES.REJECTED].includes(ticket?.status) || ticket?.isHistory;
     const canViewTicket = rights.includes(RIGHT_TICKET_SEARCH) || rights.includes(RIGHT_TICKET_EDIT);
     const canAddTicket = rights.includes(RIGHT_TICKET_ADD);
     const canEditTicket = rights.includes(RIGHT_TICKET_EDIT);
+    const readOnly = !canEditTicket
+      || [TICKET_STATUSES.CLOSED, TICKET_STATUSES.REJECTED].includes(ticket?.status)
+      || ticket?.isHistory;
     if (ticketUuid && !canViewTicket) return null;
     if (!ticketUuid && !canAddTicket) return null;
     return (

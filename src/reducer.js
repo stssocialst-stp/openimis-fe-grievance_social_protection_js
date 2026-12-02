@@ -68,6 +68,14 @@ function reducer(
     errorTicketPriorities: null,
     ticketPriorities: [],
 
+    fetchingTicketWorkflowRoles: false,
+    ticketWorkflowRoles: [],
+    errorTicketWorkflowRoles: null,
+
+    fetchingTicketInvolvedParties: false,
+    ticketInvolvedParties: [],
+    errorTicketInvolvedParties: null,
+
     fetchingTicketAttachmentTypes: false,
     fetchedTicketAttachmentTypes: false,
     errorTicketAttachmentTypes: null,
@@ -335,6 +343,46 @@ function reducer(
       };
     case 'TICKET_PICKER_PRIORITIES_ERR':
       return { ...state, fetchingTicketPriorities: false, errorTicketPriorities: formatServerError(action.payload) };
+
+    case 'TICKET_WORKFLOW_ROLES_REQ':
+      return {
+        ...state,
+        fetchingTicketWorkflowRoles: true,
+        errorTicketWorkflowRoles: null,
+      };
+    case 'TICKET_WORKFLOW_ROLES_RESP':
+      return {
+        ...state,
+        fetchingTicketWorkflowRoles: false,
+        ticketWorkflowRoles: (action.payload.data.role?.edges ?? []).map((e) => e.node),
+        errorTicketWorkflowRoles: null,
+      };
+    case 'TICKET_WORKFLOW_ROLES_ERR':
+      return {
+        ...state,
+        fetchingTicketWorkflowRoles: false,
+        errorTicketWorkflowRoles: formatServerError(action.payload),
+      };
+
+    case 'TICKET_PICKER_INVOLVED_PARTIES_REQ':
+      return {
+        ...state,
+        fetchingTicketInvolvedParties: true,
+        errorTicketInvolvedParties: null,
+      };
+    case 'TICKET_PICKER_INVOLVED_PARTIES_RESP':
+      return {
+        ...state,
+        fetchingTicketInvolvedParties: false,
+        ticketInvolvedParties: (action.payload.data.ticketInvolvedParties?.edges ?? []).map((e) => e.node),
+        errorTicketInvolvedParties: null,
+      };
+    case 'TICKET_PICKER_INVOLVED_PARTIES_ERR':
+      return {
+        ...state,
+        fetchingTicketInvolvedParties: false,
+        errorTicketInvolvedParties: formatServerError(action.payload),
+      };
 
     case 'TICKET_PICKER_ATTACHMENT_TYPES_REQ':
       return { ...state, fetchingTicketAttachmentTypes: true, fetchedTicketAttachmentTypes: false, errorTicketAttachmentTypes: null };

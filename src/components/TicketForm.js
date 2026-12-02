@@ -21,10 +21,12 @@ import { ticketLabel } from '../utils/utils';
 import EditTicketPage from '../pages/EditTicketPage';
 import AddTicketPage from '../pages/AddTicketPage';
 import TicketCommentPanel from './TicketCommentsPanel';
+import TicketWorkflowPanel from './TicketWorkflowPanel';
 import {
   MODULE_NAME,
   RIGHT_TICKET_ADD,
   RIGHT_TICKET_ADD_COMMENT,
+  RIGHT_TICKET_ADMIT,
   RIGHT_TICKET_EDIT,
   RIGHT_TICKET_RESOLVE,
   RIGHT_TICKET_VIEW_COMMENTS,
@@ -213,7 +215,12 @@ class TicketForm extends Component {
               reload={(ticketUuid || readOnly) && this.reload}
               readOnly={readOnly}
               overview={overview}
-              Panels={ticketUuid ? [EditTicketPage, ...(canSeeComments ? [TicketCommentPanel] : [])] : [AddTicketPage]}
+              Panels={ticketUuid ? [
+                EditTicketPage,
+                ...((rights.includes(RIGHT_TICKET_ADMIT) || rights.includes(RIGHT_TICKET_RESOLVE))
+                  ? [TicketWorkflowPanel] : []),
+                ...(canSeeComments ? [TicketCommentPanel] : []),
+              ] : [AddTicketPage]}
               onEditedChanged={this.onEditedChanged}
               actions={actions}
             />

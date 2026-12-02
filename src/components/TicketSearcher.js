@@ -21,9 +21,17 @@ import {
   decodeId,
 } from '@stssocialst-stp/fe-core';
 import EditIcon from '@material-ui/icons/Edit';
+import VisibilityIcon from '@material-ui/icons/Visibility';
+import DeleteIcon from '@material-ui/icons/Delete';
 // import AddIcon from '@material-ui/icons/Add';
-import { MODULE_NAME, RIGHT_TICKET_EDIT } from '../constants';
-import { fetchTicketSummaries, resolveTicket } from '../actions';
+import {
+  MODULE_NAME,
+  RIGHT_TICKET_DELETE,
+  RIGHT_TICKET_EDIT,
+  RIGHT_TICKET_SEARCH,
+  TICKET_STATUSES,
+} from '../constants';
+import { deleteTicket, fetchTicketSummaries, resolveTicket } from '../actions';
 import { isEmptyObject } from '../utils/utils';
 
 import TicketFilter from './TicketFilter';
@@ -79,9 +87,25 @@ class TicketSearcher extends Component {
       // eslint-disable-next-line react/no-did-update-set-state
       this.setState({ reset: prevState.reset + 1 });
     } else if (!prevProps.confirmed && this.props.confirmed) {
-      this.state.confirmedAction();
+      const { confirmedAction } = this.state;
+      // eslint-disable-next-line react/no-did-update-set-state
+      this.setState({ confirmedAction: null });
+      if (confirmedAction) confirmedAction();
     }
   }
+
+  onDelete = (ticket) => {
+    const code = ticket.code || ticket.id;
+    this.setState({
+      confirmedAction: () => this.props.deleteTicket(
+        ticket,
+        formatMessageWithValues(this.props.intl, MODULE_NAME, 'ticket.delete.mutationLabel', { code }),
+      ),
+    }, () => this.props.coreConfirm(
+      formatMessageWithValues(this.props.intl, MODULE_NAME, 'deleteTicketDialog.title', { code }),
+      formatMessageWithValues(this.props.intl, MODULE_NAME, 'deleteTicketDialog.message', { code }),
+    ));
+  };
 
   fetch = (prms) => {
     const { showHistoryFilter } = this.state;
@@ -210,6 +234,17 @@ class TicketSearcher extends Component {
       (ticket) => (this.isShowHistory() ? ticket?.version : null),
     ];
 
+    if (this.props.rights.includes(RIGHT_TICKET_SEARCH)) {
+      formatters.push((ticket) => (
+        <Tooltip title={formatMessage(this.props.intl, MODULE_NAME, 'viewButtonTooltip')}>
+          <IconButton
+            onClick={() => this.props.onDoubleClick(ticket)}
+          >
+            <VisibilityIcon />
+          </IconButton>
+        </Tooltip>
+      ));
+    }
     if (this.props.rights.includes(RIGHT_TICKET_EDIT)) {
       formatters.push((ticket) => (
         <Tooltip title={formatMessage(this.props.intl, MODULE_NAME, 'editButtonTooltip')}>
@@ -227,6 +262,20 @@ class TicketSearcher extends Component {
           >
             <EditIcon />
           </IconButton>
+        </Tooltip>
+      ));
+    }
+    if (this.props.rights.includes(RIGHT_TICKET_DELETE)) {
+      formatters.push((ticket) => (
+        <Tooltip title={formatMessage(this.props.intl, MODULE_NAME, 'ticketSummaries.deleteTicket.tooltip')}>
+          <span>
+            <IconButton
+              disabled={ticket?.status !== TICKET_STATUSES.RECEIVED || ticket?.isHistory}
+              onClick={() => this.onDelete(ticket)}
+            >
+              <DeleteIcon />
+            </IconButton>
+          </span>
         </Tooltip>
       ));
     }
@@ -307,7 +356,7 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => bindActionCreators(
   {
-    fetchTicketSummaries, resolveTicket, journalize, coreConfirm,
+    deleteTicket, fetchTicketSummaries, resolveTicket, journalize, coreConfirm,
   },
   dispatch,
 );
