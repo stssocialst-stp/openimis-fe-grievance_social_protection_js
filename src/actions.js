@@ -62,9 +62,9 @@ export function fetchTicket(mm, filters) {
     'isAnonymous', 'reporterName', 'reporterGender', 'reporterPhone',
     'reporterOtherContact', 'reporterIdNumber', 'reporterDistrict {name}',
     'reporterLocality', 'reporterNia', 'involvesChildren',
-    'functionalArea {id name}', 'admittedBy', 'admissionDate',
+    'functionalArea {id name}', 'admittedBy {id username}', 'admissionDate',
     'rejectionReason', 'resolutionAgreements', 'resolutionDate',
-    'resolvedBy', 'involvedParties {edges {node {id nome}}}',
+    'resolvedBy {id username}', 'involvedParties {edges {node {id nome}}}',
   ];
   const payload = formatPageQueryWithCount(
     'tickets',
