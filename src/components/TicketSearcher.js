@@ -313,6 +313,9 @@ class TicketSearcher extends Component {
           }}
         />
         <Searcher
+            quickSearch={{ filterKey: "search", placeholder: "Pesquisar por código, título, reclamante..." }}
+            persistFilters
+            searcherKey="grievance_tickets"
           module={MODULE_NAME}
           cacheFiltersKey={cacheFiltersKey}
           FilterPane={filterPane}
