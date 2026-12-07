@@ -222,14 +222,40 @@ class TicketSearcher extends Component {
         return picker;
       },
       (ticket) => ticket.priority?.nome ?? ticket.priority ?? null,
-      (ticket) => (
-        <PublishedComponent
-          pubRef="grievanceSocialProtection.TicketStatusPicker"
-          readOnly
-          value={ticket.status}
-          module={MODULE_NAME}
-        />
-      ),
+      (ticket) => {
+        const s = ticket.status || '';
+        const labels = {
+          RECEIVED: 'Recebido',
+          IN_PROGRESS: 'Em análise',
+          RESOLVED: 'Resolvido',
+          CLOSED: 'Fechado',
+          REJECTED: 'Rejeitado',
+        };
+        const colors = {
+          RECEIVED: { bg: '#DBEAFE', fg: '#1D4ED8' },
+          IN_PROGRESS: { bg: '#FEF3C7', fg: '#B45309' },
+          RESOLVED: { bg: '#DCFCE7', fg: '#15803D' },
+          CLOSED: { bg: '#F3F4F6', fg: '#374151' },
+          REJECTED: { bg: '#FEE2E2', fg: '#B91C1C' },
+        };
+        const c = colors[s] || { bg: '#F3F4F6', fg: '#374151' };
+        return (
+          <span
+            style={{
+              display: 'inline-block',
+              padding: '2px 10px',
+              borderRadius: 999,
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+              backgroundColor: c.bg,
+              color: c.fg,
+            }}
+          >
+            {labels[s] || s || '—'}
+          </span>
+        );
+      },
       (ticket) => ticket.category?.nome ?? ticket.category ?? null,
       (ticket) => (this.isShowHistory() ? ticket?.version : null),
     ];
