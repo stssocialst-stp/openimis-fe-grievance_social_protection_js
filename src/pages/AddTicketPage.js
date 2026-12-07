@@ -22,7 +22,14 @@ import ReporterFields from '../components/ReporterFields';
 
 const styles = (theme) => ({
   paper: theme.paper.paper,
-  tableTitle: theme.table.title,
+  tableTitle: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    color: "#0f172a",
+    backgroundColor: "transparent",
+    borderBottom: "1px solid #E5E7EB",
+    padding: "12px 16px",
+  },
   item: theme.paper.item,
   fullHeight: {
     height: '100%',
