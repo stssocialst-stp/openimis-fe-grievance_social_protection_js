@@ -356,6 +356,9 @@ class AddTicketPage extends Component {
                     onChange={(v) => this.updateAttribute('description', v)}
                     required={false}
                     readOnly={isSaved}
+                    multiline
+                    minRows={4}
+                    fullWidth
                   />
                 </Grid>
                 <Grid item xs={12} className={classes.item}>
